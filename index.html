@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Seguro - Geincos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* ESTILOS DE DISEÑO (Se mantienen igual) */
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .login-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-area {
+            margin-bottom: 2rem;
+        }
+
+        .logo-area i {
+            font-size: 3.5rem;
+            background: -webkit-linear-gradient(#4f46e5, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+        }
+
+        p {
+            color: #64748b;
+            margin-top: 5px;
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: 0.3s;
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        input:focus {
+            border-color: #4f46e5;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #0f172a;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 15px;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+        }
+        
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-msg {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            border: 1px solid #fecaca;
+            text-align: left;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 15px;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo-area">
+            <i class="fas fa-layer-group"></i>
+            <h1>Geincos</h1>
+            <p>Sistema de Gestión Integral</p>
+        </div>
+
+        <div class="input-group">
+            <label>Usuario</label>
+            <input type="text" id="user" placeholder="Ingresa tu usuario">
+        </div>
+
+        <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" id="pass" placeholder="••••••••">
+        </div>
+
+        <button id="btn-login" onclick="login()">
+            <span id="btn-text">Iniciar Sesión</span> <i id="btn-icon" class="fas fa-arrow-right"></i>
+        </button>
+
+        <div id="error-msg" class="error-msg">
+            <i class="fas fa-exclamation-triangle"></i> <span id="error-text">Usuario o contraseña incorrectos.</span>
+        </div>
+
+        <div class="footer">
+            &copy; 2025 Geincos Training Center
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        //  CONFIGURACIÓN ACTUALIZADA
+        // ==========================================
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnsW6MG9jCINRtf1FCVKOxBMuvp7wxQM-eVjUEY9VZqHShu9knA1k-Co4iC_CVZnIozw/exec';
+
+        async function login() {
+            const u = document.getElementById('user').value.trim();
+            const p = document.getElementById('pass').value.trim();
+            const errorDiv = document.getElementById('error-msg');
+            const errorText = document.getElementById('error-text');
+            const btn = document.getElementById('btn-login');
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.getElementById('btn-icon');
+
+            // Resetear estado visual
+            errorDiv.style.display = 'none';
+
+            if (!u || !p) {
+                errorText.innerText = 'Por favor completa todos los campos.';
+                mostrarError();
+                return;
+            }
+
+            // Cambiar botón a estado "Cargando"
+            btn.disabled = true;
+            btnText.innerText = 'Verificando...';
+            btnIcon.className = 'fas fa-spinner fa-spin';
+
+            try {
+                // Petición a Google Sheets (Apps Script)
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    redirect: "follow",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8",
+                    },
+                    // ENVIAMOS ACTION: 'LOGIN' (Importante para el nuevo script)
+                    body: JSON.stringify({ action: 'login', user: u, pass: p })
+                });
+
+                const data = await response.json();
+
+                if (data.result === 'success') {
+                    // --- LOGIN EXITOSO ---
+                    
+                    // Definir destino según rol
+                    let destino = 'panel-admin.html'; // Por defecto
+
+                    // Lógica de redirección
+                    switch(data.role) {
+                        case 'admin':
+                            destino = 'panel-admin.html';
+                            break;
+                        case 'calidad':
+                            destino = 'calidad.html';
+                            break;
+                        case 'supervisor':
+                            destino = 'supervisor.html';
+                            break;
+                        case 'seleccion':
+                            destino = 'seleccion.html';
+                            break;
+                        case 'admin2':
+                            destino = 'admin2.html';
+                            break;
+                        default:
+                            destino = 'panel-admin.html'; // Fallback
+                    }
+
+                    // Guardar sesión en el navegador y redirigir
+                    iniciarSesion({ user: u, role: data.role }, destino);
+
+                } else {
+                    // --- LOGIN FALLIDO ---
+                    throw new Error('Credenciales inválidas');
+                }
+
+            } catch (error) {
+                console.error('Error de login:', error);
+                errorText.innerText = 'Usuario o contraseña incorrectos.';
+                mostrarError();
+                
+                // Restaurar botón
+                btn.disabled = false;
+                btnText.innerText = 'Iniciar Sesión';
+                btnIcon.className = 'fas fa-arrow-right';
+            }
+        }
+
+        function mostrarError() {
+            const errorDiv = document.getElementById('error-msg');
+            errorDiv.style.display = 'flex';
+            
+            // Animación de error
+            const card = document.querySelector('.login-card');
+            card.style.animation = 'none';
+            card.offsetHeight; /* trigger reflow */
+            card.style.animation = 'shake 0.4s';
+        }
+
+        function iniciarSesion(sessionData, url) {
+            localStorage.setItem('geincos_session', JSON.stringify(sessionData));
+            window.location.href = url;
+        }
+
+        // Permitir login con tecla ENTER
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') login();
+        });
+    </script>
+</body>
+</html>

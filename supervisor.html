@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisor - Geincos</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --bg-body: #f1f5f9; --sidebar-bg: #1e1b4b; --primary: #4f46e5; --text-main: #334155; --border: #e2e8f0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-body); color: var(--text-main); height: 100vh; display: flex; overflow: hidden; }
+        .sidebar { width: 250px; background: var(--sidebar-bg); color: white; display: flex; flex-direction: column; padding: 1.5rem; z-index: 100; flex-shrink: 0; }
+        .brand { font-size: 1.3rem; font-weight: 800; margin-bottom: 2rem; display: flex; align-items: center; gap: 10px; }
+        .nav-item { padding: 12px; margin-bottom: 5px; border-radius: 8px; cursor: pointer; color: #cbd5e1; font-size: 0.95rem; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: white; font-weight: 600; }
+        .main { flex: 1; padding: 2rem; overflow-y: auto; display: flex; flex-direction: column; position: relative; }
+        .header-bar { margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .title-page { font-size: 1.5rem; font-weight: 800; color: #0f172a; }
+        .panel { display: none; animation: fadeIn 0.3s ease; } .panel.active { display: block; } @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 20px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .kpi-box { background: white; padding: 15px; border-radius: 10px; border: 1px solid var(--border); }
+        .kpi-val { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+        .kpi-lbl { font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700; }
+        .table-container { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: white; min-width: 800px; }
+        th, td { border: 1px solid var(--border); padding: 10px; vertical-align: middle; }
+        th { background: #f8fafc; color: #475569; font-weight: 700; text-transform: uppercase; font-size: 0.75rem; white-space: nowrap; }
+        .matrix-table th { text-align: center; min-width: 50px; padding: 5px; } .matrix-table td { text-align: center; padding: 5px; }
+        .matrix-table td:first-child, .matrix-table th:first-child { text-align: left; position: sticky; left: 0; background: white; z-index: 10; border-right: 2px solid var(--border); min-width: 180px; }
+        .matrix-table th:first-child { background: #f8fafc; z-index: 20; }
+        .agenda-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .agenda-card { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; border-left: 5px solid #6366f1; position: relative; }
+        .status-Pendiente { border-left-color: #f59e0b; } .status-Terminado { border-left-color: #10b981; opacity: 0.7; } .status-Cancelado { border-left-color: #ef4444; opacity: 0.7; }
+        .badge-status { position: absolute; top: 15px; right: 15px; font-size: 0.7rem; padding: 3px 8px; border-radius: 10px; background: #f3f4f6; color: #4b5563; font-weight: bold; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; margin-bottom: 10px; font-size: 0.9rem; }
+        .form-control:focus { border-color: var(--primary); }
+        .obs-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px; font-size: 0.85rem; transition: 0.2s; }
+        .obs-input:focus { border-color: var(--primary); outline: none; background: #f0f9ff; }
+        .btn { padding: 10px 20px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; background: var(--primary); color: white; display: inline-flex; gap: 8px; align-items: center; }
+        .btn-success { background: #10b981; }
+        .st-A { background: #dcfce7; color: #166534; font-weight: bold; } .st-T { background: #fef3c7; color: #92400e; font-weight: bold; } .st-F { background: #fee2e2; color: #991b1b; font-weight: bold; }
+        #loading-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.95); z-index:2000; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 15px; } @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .sync-status { position: fixed; bottom: 20px; right: 20px; background: #1e1b4b; color: white; padding: 10px 20px; border-radius: 30px; display: none; align-items: center; gap: 10px; z-index: 1000; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    </style>
+</head>
+<body>
+    <div id="loading-overlay"><div class="loader"></div><h3 style="color:var(--primary)">Conectando...</h3></div>
+    <div id="sync-status" class="sync-status"><i class="fas fa-sync fa-spin"></i> Guardando...</div>
+    <div class="sidebar">
+        <div class="brand"><i class="fas fa-user-tie"></i> Supervisor</div>
+        <div class="nav-item active" onclick="nav('dashboard', this)"><i class="fas fa-users"></i> Mi Equipo</div>
+        <div class="nav-item" onclick="nav('agenda', this)"><i class="fas fa-calendar-plus"></i> Capacitaciones</div>
+        <div class="nav-item" onclick="nav('asistencia', this)"><i class="fas fa-calendar-alt"></i> Asistencia</div>
+        <div class="nav-item" onclick="nav('notas', this)"><i class="fas fa-chart-bar"></i> Notas</div>
+        <div style="margin-top:auto"><div class="nav-item" style="pointer-events:none; opacity:0.7" id="user-display">...</div><div class="nav-item" onclick="logout()" style="color:#fca5a5"><i class="fas fa-sign-out-alt"></i> Salir</div></div>
+    </div>
+    <div class="main">
+        <div id="panel-dashboard" class="panel active">
+            <div class="header-bar"><div class="title-page">Gestión de Equipo</div><button class="btn btn-success" onclick="exportarTalentos()">Excel</button></div>
+            <div class="kpi-grid"><div class="kpi-box"><div class="kpi-lbl">Total Agentes</div><div class="kpi-val" id="kpi-total">0</div></div><div class="kpi-box"><div class="kpi-lbl">Promedio Notas</div><div class="kpi-val" id="kpi-avg" style="color:#059669">0.0</div></div><div class="kpi-box"><div class="kpi-lbl">Asistencia</div><div class="kpi-val" id="kpi-asis" style="color:#d97706">0%</div></div></div>
+            <div class="card"><h3 style="margin-bottom:15px; color:var(--text-main); font-size:1rem;">Detalle Operativo</h3><div class="table-container"><table><thead><tr><th>Grupo</th><th>Agente</th><th>Supervisor</th><th>Contacto</th><th>Obs. Admin (Entrega)</th><th style="min-width:200px; background:#eff6ff; color:#1e3a8a">Mis Observaciones (Editable)</th></tr></thead><tbody id="body-team"></tbody></table></div></div>
+        </div>
+        <div id="panel-agenda" class="panel">
+            <div class="header-bar"><div class="title-page">Capacitaciones Continuas</div></div>
+            <div class="card" style="border-left: 5px solid var(--primary); background: #f8fafc;"><h3 style="margin-bottom:15px; color:var(--primary)"><i class="fas fa-plus-circle"></i> Solicitar Capacitación</h3><div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;"><div><label style="font-size:0.8rem; font-weight:bold; color:#64748b">Tema / Refuerzo</label><input id="ag-tema" class="form-control" placeholder="Ej: Refuerzo de Ventas"></div><div><label style="font-size:0.8rem; font-weight:bold; color:#64748b">Fecha</label><input id="ag-fec" type="date" class="form-control"></div><div><label style="font-size:0.8rem; font-weight:bold; color:#64748b">Hora Inicio</label><input id="ag-ini" type="time" class="form-control"></div><div><label style="font-size:0.8rem; font-weight:bold; color:#64748b">Hora Fin</label><input id="ag-fin" type="time" class="form-control"></div></div><div style="margin-top:10px"><label style="font-size:0.8rem; font-weight:bold; color:#64748b">Participantes (Nombres de Agentes)</label><textarea id="ag-part" class="form-control" rows="2" placeholder="Escribe aquí los nombres de los agentes que deben asistir..."></textarea></div><button class="btn" onclick="addTraining()"><i class="fas fa-paper-plane"></i> Agendar Solicitud</button></div>
+            <h3 style="color:#64748b; margin: 20px 0 10px 0;">Agenda Global</h3><div id="agenda-container" class="agenda-grid"></div>
+        </div>
+        <div id="panel-asistencia" class="panel"><div class="header-bar"><div class="title-page">Matriz de Asistencia</div><button class="btn btn-success" onclick="exportarAsistencia()">Excel</button></div><div class="card"><div class="table-container"><table id="table-asistencia" class="matrix-table"></table></div><div style="margin-top:10px; font-size:0.8rem; color:#64748b; display:flex; gap:15px;"><span style="display:flex; align-items:center; gap:5px"><div style="width:10px;height:10px;background:#dcfce7"></div> Asistió</span><span style="display:flex; align-items:center; gap:5px"><div style="width:10px;height:10px;background:#fef3c7"></div> Tarde</span><span style="display:flex; align-items:center; gap:5px"><div style="width:10px;height:10px;background:#fee2e2"></div> Falta</span></div></div></div>
+        <div id="panel-notas" class="panel"><div class="header-bar"><div class="title-page">Rendimiento Académico</div><button class="btn btn-success" onclick="exportarNotas()">Excel</button></div><div class="card"><div class="table-container"><table id="table-notas" style="text-align:center"><thead id="head-notas"></thead><tbody id="body-notas"></tbody></table></div></div></div>
+    </div>
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnsW6MG9jCINRtf1FCVKOxBMuvp7wxQM-eVjUEY9VZqHShu9knA1k-Co4iC_CVZnIozw/exec';
+        let db = { asesores: [], topics: [], trainings: [] }; let session = JSON.parse(localStorage.getItem('geincos_session'));
+        window.onload = async () => { if(!session || session.role !== 'supervisor') { window.location.href = 'index.html'; return; } document.getElementById('user-display').innerText = `Sup: ${session.user}`; await loadDataFromCloud(); };
+        async function loadDataFromCloud() { try { const response = await fetch(APPS_SCRIPT_URL, { method: 'POST', redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: 'load_db' }) }); const data = await response.json(); if(data.status === 'ok') { db = data.db; if(!db.asesores) db.asesores = []; if(!db.topics) db.topics = []; if(!db.trainings) db.trainings = []; loadData(); document.getElementById('loading-overlay').style.display = 'none'; } } catch (error) { alert('Error de conexión.'); } }
+        async function save() { const syncDiv = document.getElementById('sync-status'); syncDiv.style.display = 'flex'; try { await fetch(APPS_SCRIPT_URL, { method: 'POST', redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: 'save_db', db: db }) }); setTimeout(() => { syncDiv.style.display = 'none'; }, 2000); } catch (error) { syncDiv.innerHTML = 'Error'; alert('Error guardando.'); } }
+        function nav(id, btn) { document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active')); document.getElementById('panel-'+id).classList.add('active'); btn.classList.add('active'); }
+        function logout() { localStorage.removeItem('geincos_session'); window.location.href = 'index.html'; }
+        
+        function dl(n,c){ let b=new Blob(["\uFEFF"+c],{type:'text/csv;charset=utf-8;'}); let l=document.createElement('a'); l.href=URL.createObjectURL(b); l.download=n; l.click(); }
+        // EXPORTAR CON SUPERVISOR
+        function exportarTalentos(){ let c="Grupo;Agente;Supervisor;Obs;Obs_Sup;DNI;Correo;Fono\n"; getMyAgents().forEach(a=>c+=`${a.grp};${a.nom};${a.supervisor||'-'};${a.obs};${a.sup_obs||''};${a.dni};${a.mail};${a.tel}\n`); dl('Mi_Equipo.csv',c); }
+        function exportarAsistencia(){ let d=new Set(); getMyAgents().forEach(a=>{if(a.asistencia)Object.keys(a.asistencia).forEach(x=>d.add(x))}); let ar=[...d].sort(); let c="Grupo;Supervisor;Agente;"+ar.join(';')+"\n"; getMyAgents().forEach(a=>{ c+=`${a.grp};${a.supervisor||'-'};${a.nom}`; ar.forEach(x=>c+=`;${(a.asistencia||{})[x]||''}`); c+="\n"; }); dl('Asistencia_Equipo.csv',c); }
+        function exportarNotas(){ let c="Grupo;Supervisor;Agente;"+(db.topics||[]).join(';')+"\n"; getMyAgents().forEach(a=>{c+=`${a.grp};${a.supervisor||'-'};${a.nom}`; (db.topics||[]).forEach(t=>c+=`;${(a.notas||{})[t]||0}`); c+="\n"}); dl('Notas_Equipo.csv',c); }
+
+        function getMyAgents() { const user = session.user.toLowerCase(); return db.asesores.filter(a => (a.supervisor||'').toLowerCase() === user && a.status === 'Entregado'); }
+        function loadData() { const agents = getMyAgents(); document.getElementById('kpi-total').innerText = agents.length; renderTeamTable(agents); let sumN=0, cntN=0, sumA=0, cntA=0; agents.forEach(a=>{ let ns=Object.values(a.notas||{}); if(ns.length){ns.forEach(x=>{sumN+=Number(x);cntN++})} let as=Object.values(a.asistencia||{}); if(as.length){let p=0;as.forEach(x=>{if(x=='A'||x=='T')p++});sumA+=(p/as.length);cntA++} }); document.getElementById('kpi-avg').innerText = cntN?(sumN/cntN).toFixed(1):"0.0"; document.getElementById('kpi-asis').innerText = cntA?Math.round((sumA/cntA)*100)+"%":"0%"; renderAgenda(); renderAttendance(agents); renderGrades(agents); }
+        function renderTeamTable(agents) { const body = document.getElementById('body-team'); if(!agents.length) { body.innerHTML='<tr><td colspan="6" style="padding:20px;text-align:center">No tienes agentes asignados.</td></tr>'; return; }
+            body.innerHTML = agents.map(a => `<tr><td style="font-weight:bold; color:#4f46e5">${a.grp}</td><td><b>${a.nom}</b><br><span style="font-size:0.75rem;color:#64748b">DNI: ${a.dni}</span></td><td style="color:#4f46e5;font-weight:bold">${a.supervisor}</td><td style="font-size:0.85rem">${a.tel}<br>${a.mail}</td><td style="font-style:italic; color:#d97706">${a.obs||'-'}</td><td><textarea class="obs-input" rows="1" placeholder="Escribe aquí..." onchange="saveSupObs(${a.id}, this.value)">${a.sup_obs || ''}</textarea></td></tr>`).join(''); }
+        function saveSupObs(id, val) { let a = db.asesores.find(x => x.id === id); if(a) { a.sup_obs = val; save(); } }
+        function addTraining() { const tema = document.getElementById('ag-tema').value, fec = document.getElementById('ag-fec').value, ini = document.getElementById('ag-ini').value, fin = document.getElementById('ag-fin').value, part = document.getElementById('ag-part').value; if(!tema || !fec || !ini) { alert("Completa los datos"); return; } const desc = `${tema} (Solicita: ${session.user}) - Asistentes: ${part || 'General'}`; db.trainings.push({ id: Date.now(), grp: desc, fec: fec, ini: ini, fin: fin, fac: 'Por asignar (Admin)', lnk: 'Pendiente', status: 'Pendiente' }); save(); renderAgenda(); document.getElementById('ag-tema').value = ''; document.getElementById('ag-part').value = ''; alert('Solicitud enviada.'); }
+        function renderAgenda() { const container = document.getElementById('agenda-container'); container.innerHTML = ''; const sorted = db.trainings.sort((a,b) => new Date(a.fec) - new Date(b.fec)); if(sorted.length === 0) { container.innerHTML = '<p style="color:#64748b; padding:10px">No hay capacitaciones.</p>'; return; } sorted.forEach(t => { container.innerHTML += `<div class="agenda-card status-${t.status}"><div class="badge-status">${t.status}</div><div style="font-size:0.8rem; color:#64748b; font-weight:bold"><i class="far fa-calendar"></i> ${t.fec.split('-').reverse().join('/')}</div><div style="font-size:0.9rem; color:var(--primary); font-weight:bold; margin-bottom:5px">${t.ini} - ${t.fin}</div><h4 style="color:#1e293b; margin:5px 0; font-size:1rem">${t.grp}</h4><div style="color:#4b5563; font-size:0.85rem"><i class="fas fa-chalkboard-teacher"></i> Formador: <b>${t.fac}</b></div><div style="color:#4b5563; font-size:0.85rem; margin-top:5px"><i class="fas fa-link"></i> Link: ${t.lnk}</div></div>`; }); }
+        function renderAttendance(agents) { const tbl = document.getElementById('table-asistencia'); const dates = new Set(); db.asesores.forEach(a => { if(a.asistencia) Object.keys(a.asistencia).forEach(d => dates.add(d)); }); const arr = Array.from(dates).sort(); if(!arr.length) { tbl.innerHTML='<tr><td style="padding:20px">Sin registros</td></tr>'; return; } let h = `<thead><tr><th>Agente</th>${arr.map(d=>`<th>${d.slice(5)}</th>`).join('')}</tr></thead><tbody>`; agents.forEach(a => { h += `<tr><td><b>${a.nom}</b></td>`; arr.forEach(d => { let s = (a.asistencia||{})[d] || ''; let cls = ''; if(s==='A') cls='st-A'; if(s==='T') cls='st-T'; if(s==='F') cls='st-F'; h += `<td class="${cls}">${s}</td>`; }); h += `</tr>`; }); tbl.innerHTML = h + '</tbody>'; }
+        function renderGrades(agents) { const h = document.getElementById('head-notas'), b = document.getElementById('body-notas'), ts = db.topics || []; h.innerHTML = `<tr><th style="text-align:left">Agente</th>${ts.map(t=>`<th>${t}</th>`).join('')}</tr>`; if(!agents.length) { b.innerHTML='<tr><td colspan="100%">Vacío</td></tr>'; return; } b.innerHTML = agents.map(a => `<tr><td style="text-align:left"><b>${a.nom}</b></td>${ts.map(t=>`<td>${(a.notas||{})[t]||'-'}</td>`).join('')}</tr>`).join(''); }
+    </script>
+</body>
+</html>
